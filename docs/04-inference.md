@@ -45,12 +45,12 @@ lerobot-rollout --config_path=configs/robot/SO-101.dagger.yaml
 
 | Key | Action |
 |---|---|
-| Enter | Pause or resume the policy. On pause, the leaders move to match the followers |
+| Tab | Pause or resume the policy. On pause, the leaders move to match the followers |
 | Space | Start or stop a correction |
 | U | Upload the corrections to Hugging Face |
 | Esc | End the session |
 
-For one correction, press Enter, then Space. Move the arms. Press Space and Enter again to hand back control.
+For one correction, press Tab, then Space. Move the arms. Press Space and Tab again to hand back control.
 
 If you take over near the end, finish the task and return the arms to their start position. Keep only successful corrections.
 

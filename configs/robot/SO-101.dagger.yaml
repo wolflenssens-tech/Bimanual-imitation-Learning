@@ -1,7 +1,7 @@
 # DAgger variant of SO-101.yaml. Run it instead of SO-101.yaml to switch DAgger on.
 # Robot, cameras and inference are copied from SO-101.yaml: keep them in sync when you change one.
 # Model: same remote policy server as before (inference-server.yaml); no server change needed.
-# Controls (keyboard): enter = pause/resume policy, space = start/stop correction, u = upload, esc = end.
+# Controls (keyboard): tab = pause/resume policy, space = start/stop correction, u = upload, esc = end.
 
 inference:
   type: remote
@@ -79,7 +79,7 @@ strategy:
   # false = save only the human correction windows (one episode per correction)
   record_autonomous: false
   keyboard:
-    pause_resume: enter
+    pause_resume: tab
     correction: space
     upload: u  # was enter; must differ from the other two keys
 

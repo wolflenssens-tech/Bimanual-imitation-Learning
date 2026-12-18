@@ -59,7 +59,7 @@ python rlt/rlt_run.py --config_path=configs/robot/SO-101.rlt.yaml
 | Space | Start or stop a correction while paused |
 | Esc or Q | Quit. The current run is not used |
 
-Enter means something else here than in [DAgger](04-inference.md), where it pauses. Here it ends the run as a success.
+Tab pauses, as in DAgger and HIL-SERL. Do not press Enter to pause: it ends the run as a success.
 
 The keys work in every window, so do not type elsewhere during a run. No key within 45 s counts as a fail.
 
