@@ -1,7 +1,7 @@
 """Leader takeover for the bimanual env, the same handover lerobot's DAgger uses (plan step 3).
 
-Phases and keys (enter = pause/resume, space = correction, esc or q = stop):
-  AUTONOMOUS --enter--> PAUSED --space--> CORRECTING --space--> PAUSED --enter--> AUTONOMOUS
+Phases and keys (tab = pause/resume, space = correction, esc or q = stop):
+  AUTONOMOUS --tab----> PAUSED --space--> CORRECTING --space--> PAUSED --tab----> AUTONOMOUS
   Reward comes from the classifier only; there are no success / rerecord keys.
 
   AUTONOMOUS : the policy's action drives the followers; leaders are free (torque off).
@@ -38,7 +38,7 @@ _TRANSITIONS = {
 
 
 class LeaderTakeover:
-    def __init__(self, teleop, joint_names: list[str], pause_resume="enter", correction="space",
+    def __init__(self, teleop, joint_names: list[str], pause_resume="tab", correction="space",
                  handover_s: float = 2.0):
         if not teleop_supports_feedback(teleop):
             raise ValueError("teleop must support feedback/torque (bi_so_leader does) for a smooth handover")

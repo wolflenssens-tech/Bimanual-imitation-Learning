@@ -95,7 +95,7 @@ python hilserl/bimanual_actor.py --config_path=configs/robot/SO-101.hilserl.yaml
 
 | Key | Action |
 |---|---|
-| Enter | Pause or resume the policy. On pause, the leaders move to match the followers |
+| Tab | Pause or resume the policy. On pause, the leaders move to match the followers |
 | Space | Start or stop a correction |
 | Esc or Q | Stop and push the best checkpoint to a new private Hugging Face repository |
 

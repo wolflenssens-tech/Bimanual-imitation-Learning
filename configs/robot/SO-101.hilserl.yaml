@@ -2,7 +2,7 @@
 #   actor   (laptop, next to the robot):  python bimanual_actor.py   --config_path=SO-101.hilserl.yaml --policy.device=cpu
 #   learner (asylyx, GPU):                python bimanual_learner.py --config_path=SO-101.hilserl.yaml --policy.device=cuda
 # Robot / cameras / teleop are copied from SO-101.dagger.yaml: keep in sync. The learner never touches the robot.
-# Keys on the actor terminal: enter = pause/resume policy (leaders move to the follower pose), space = start/stop
+# Keys on the actor terminal: tab = pause/resume policy (leaders move to the follower pose), space = start/stop
 # correction, esc = stop. Reward comes from the classifier; a correction can be short.
 # Policy actions are DELTA joint actions: one unit = max_delta_deg degrees from the current joint position.
 

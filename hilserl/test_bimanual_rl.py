@@ -51,7 +51,7 @@ def test_autonomous_step_records_delta_transition():
 def test_pause_drops_transition_then_correction_is_intervention():
     loop, robot, leader, take = make_loop()
     loop.step()
-    take.press("enter")
+    take.press("tab")
     r = loop.step()  # handover step: PAUSED, nothing recorded
     assert take.phase == Phase.PAUSED and r.transition is None
     r = loop.step()  # still paused: follower holds

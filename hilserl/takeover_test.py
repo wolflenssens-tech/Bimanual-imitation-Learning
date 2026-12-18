@@ -1,8 +1,8 @@
 """Real-robot test of the leader takeover (plan step 3). No policy, no classifier, nothing saved.
 
 The "policy" just holds the follower's current pose, so you can practise the DAgger-style handover:
-  enter -> PAUSED (leaders are driven to the follower pose), space -> CORRECTING (you move the leaders,
-  followers copy), space -> PAUSED, enter -> back to AUTONOMOUS (hold).  esc = stop.
+  tab -> PAUSED (leaders are driven to the follower pose), space -> CORRECTING (you move the leaders,
+  followers copy), space -> PAUSED, tab -> back to AUTONOMOUS (hold).  esc = stop.
 
 Run with the same --robot.* / --teleop.* args as record_with_timer.py (needs an interactive terminal).
 """
