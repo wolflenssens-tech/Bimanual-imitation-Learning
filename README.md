@@ -101,3 +101,7 @@ On Hugging Face, [wolfL](https://huggingface.co/wolfL):
 [block stacking dataset](https://huggingface.co/datasets/wolfL/bimanual_block_stacking_v5)
 
 Made by [Wolf Lenssens](https://github.com/wolflenssens-tech). Questions and fixes are welcome as GitHub issues.
+
+## License
+
+Copyright 2026 Wolf Lenssens. Licensed under [Apache-2.0](LICENSE).
