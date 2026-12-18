@@ -1,6 +1,6 @@
 # 1. Hardware
 
-Two leader arms that you move by hand, and two follower arms that copy them.
+You move two leader arms by hand. Two follower arms copy them.
 
 ![Leader arms clamped to the desk](images/leader-arms.jpeg)
 
@@ -20,7 +20,7 @@ A board with a grid under the workspace helps you put objects back in the same s
 
 ## Ports and cameras
 
-These are our values. Yours will differ, and they can change when you use another USB socket.
+These are our values. Yours will differ. They can also change when you use another USB socket.
 
 | Device | Ours | Config key |
 |---|---|---|
@@ -32,19 +32,20 @@ These are our values. Yours will differ, and they can change when you use anothe
 | Top camera | 2, 640x480 | `robot.cameras.top` |
 | Right wrist camera | 3, 480x640, rotated 90 degrees | `robot.right_arm_config.cameras.wrist` |
 
-Find yours with:
+Find yours with these commands:
 
 ```
 lerobot-find-port
 lerobot-find-cameras
 ```
 
-Cover each lens in turn to check which camera is which. Swapped wrist cameras are easy to miss and spoil a dataset.
-Three cameras also need enough USB bandwidth: if teleoperation blocks, unplug them to see if they are the cause.
+Cover each lens in turn to check which camera is which. Swapped wrist cameras are easy to miss and they ruin a dataset.
+
+Three cameras need a lot of USB bandwidth. If teleoperation blocks, unplug them to see if they are the cause.
 
 ## Calibrate
 
-Calibrate every arm once, and again after you replace or remount a servo.
+Calibrate every arm once. Do it again after you replace or remount a servo.
 
 ```
 lerobot-calibrate --robot.type=bi_so_follower --robot.id=bimanual_follower --robot.left_arm_config.port=COM9 --robot.right_arm_config.port=COM7
@@ -55,7 +56,7 @@ The files in [`calibration/`](../calibration/README.md) belong to our physical a
 
 ## Check
 
-Move the leaders; the followers should copy them.
+Run this and move the leaders. The followers should copy them.
 
 ```
 lerobot-teleoperate --robot.type=bi_so_follower --robot.id=bimanual_follower --robot.left_arm_config.port=COM9 --robot.right_arm_config.port=COM7 --teleop.type=bi_so_leader --teleop.id=bimanual_leader --teleop.left_arm_config.port=COM6 --teleop.right_arm_config.port=COM8 --fps=30

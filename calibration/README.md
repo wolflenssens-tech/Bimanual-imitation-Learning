@@ -1,8 +1,8 @@
 # Calibration files
 
-LeRobot calibration of the four arms of the bimanual setup, for `--robot.id=bimanual_follower` and `--teleop.id=bimanual_leader`.
+These files calibrate the four arms of our bimanual setup. They belong to `--robot.id=bimanual_follower` and `--teleop.id=bimanual_leader`.
 
-These values belong to these physical arms. Do not use them on other arms; calibrate those yourself. Recalibrate if a servo has been replaced or remounted.
+The values only fit these physical arms. Calibrate other arms yourself. Recalibrate if a servo has been replaced or remounted.
 
 To install them on another computer, run this in PowerShell from this folder. It overwrites calibration files with the same names.
 

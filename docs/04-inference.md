@@ -1,6 +1,8 @@
 # 4. Inference
 
-The [README](../README.md#run-a-policy-on-the-robot) has the commands. This page explains the two config files.
+The [README](../README.md#run-a-policy-on-the-robot) has the commands. The laptop and the server each read their own config file.
+
+<img src="images/setup.svg" alt="The laptop sends images and joint positions through an SSH tunnel to the GPU server, which returns joint targets" width="100%">
 
 ## The two files must agree
 
@@ -33,8 +35,9 @@ lerobot-rollout --strategy.type=base --policy.path=<hf-user>/<model> --device=cp
 
 ## DAgger: correct the policy while it runs
 
-The policy drives. When it is about to fail you take over with the leader arms, and your correction is saved as training data.
-The server stays the same; only the laptop config changes. Set `dataset.repo_id` to your own account first.
+The policy drives. When it is about to fail, you take over with the leader arms. Your correction is saved as training data.
+
+The server stays the same. Only the laptop config changes. Set `dataset.repo_id` to your own account first.
 
 ```
 lerobot-rollout --config_path=configs/robot/SO-101.dagger.yaml
@@ -47,25 +50,25 @@ lerobot-rollout --config_path=configs/robot/SO-101.dagger.yaml
 | U | Upload the corrections to Hugging Face |
 | Esc | End the session |
 
-So one correction is: Enter, Space, move the arms, Space, Enter.
+For one correction, press Enter, then Space. Move the arms. Press Space and Enter again to hand back control.
 
-- If you take over near the end, finish the task and return the arms to their start position.
-- Keep only successful corrections.
-- Remove the `intervention` column before you merge the corrections into your dataset:
+If you take over near the end, finish the task and return the arms to their start position. Keep only successful corrections.
+
+Remove the `intervention` column before you merge the corrections into your dataset:
 
 ```
 lerobot-edit-dataset --repo_id=<hf-user>/<rollout dataset> --new_repo_id=<hf-user>/<new name> --operation.type=remove_feature --operation.feature_names="['intervention']"
 ```
 
-Then [train](03-training.md) again, and repeat for a few rounds.
+Then [train](03-training.md) again. Repeat this for a few rounds.
 
 ## Problems
 
 | Symptom | Check |
 |---|---|
-| Rollout cannot connect | Is the tunnel open, and has the server finished loading the model? |
+| Rollout cannot connect | Is the tunnel open? Has the server finished loading the model? |
 | Tunnel closes at once | Port 7447 is in use on the laptop. Close the old SSH session |
-| Arms shake | Raise `n_action_steps`, keep blending on |
+| Arms shake | Raise `n_action_steps` and keep blending on |
 | Policy ignores the block | Are the wrist cameras swapped, or have the camera numbers changed? |
 
 Next: [HIL-SERL](05-hil-serl.md)

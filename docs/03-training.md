@@ -1,10 +1,8 @@
 # 3. Training
 
-Train on the GPU server, not on the laptop. The dataset comes from the Hugging Face Hub and the model goes back to it, so run
-`hf auth login` on the server first.
+Train on the GPU server. It downloads the dataset from the Hugging Face Hub and uploads the model there, so run `hf auth login` on the server first.
 
-**Start with ACT.** It trains fastest and shows whether your data is good enough. If ACT cannot roughly do the task, fix the data
-before you try a bigger model.
+Start with ACT. It trains fastest and shows whether your data is good enough. If ACT cannot roughly do the task, fix the data before you try a bigger model.
 
 ## ACT
 
@@ -36,7 +34,7 @@ lerobot-train \
 `#SBATCH` lines, the `module load` line and the dataset owner (`wolfL`). It expects a conda environment called `lerobot` with
 `lerobot[training,pi]`.
 
-Compute nodes have no internet, so download on the login node first, including the base model:
+Compute nodes have no internet. Download the dataset and the base model on the login node first:
 
 ```bash
 export HF_HOME=/scratch/$USER/hf
@@ -50,7 +48,7 @@ sbatch --account=<your-account> training/train_pi05.sh <dataset> <run-name>
 | `PENDING` | Wait. `squeue -j <job> --start` shows the expected start |
 | `RUNNING` | Leave it |
 | `FAILED` | `grep -nE "Error\|Traceback\|out of memory" train_<job>.out` |
-| `COMPLETED` | Upload the model, see below |
+| `COMPLETED` | Upload the model with the command below |
 
 ```bash
 hf upload <hf-user>/<model> /scratch/$USER/outputs/<run-name>/checkpoints/last/pretrained_model
@@ -60,7 +58,7 @@ hf upload <hf-user>/<model> /scratch/$USER/outputs/<run-name>/checkpoints/last/p
 
 | Model | Use it when |
 |---|---|
-| ACT | Always first, as the baseline |
+| ACT | You start. It is your baseline |
 | SmolVLA | ACT roughly works and you want more capacity on a normal GPU server |
 | pi0.5 | You have an A100-class GPU and a clean dataset |
 

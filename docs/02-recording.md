@@ -2,8 +2,7 @@
 
 ## Record
 
-`record_with_timer.py` takes the same arguments as `lerobot-record` and adds a clear start banner, beeps and a timer.
-In PowerShell:
+`record_with_timer.py` takes the same arguments as `lerobot-record` but adds a start banner, beeps and a timer. In PowerShell:
 
 ```powershell
 python data_tools/record_with_timer.py `
@@ -25,26 +24,28 @@ Log in once with `hf auth login` before you push. To add episodes to an existing
 
 ## What worked for us
 
-- **Plan for at least 120 episodes** for a bimanual task. Record too many and filter hard.
-- **Record in batches of 10 on the same spot.** Mark it with tape, then shift it slightly for the next batch. If you spread the
-  data too thin, the robot misses its target.
-- **Make objects contrast** strongly with the table.
-- **After the first test, record what fails:** the positions and moments where the policy gets stuck.
+A bimanual task needs at least 120 episodes. Record too many and filter hard afterwards.
+
+Record in batches of 10 on the same spot. We mark the spot with tape and shift it slightly for the next batch. If you spread the data too thin, the robot misses its target. Objects should also contrast strongly with the table.
+
+After the first test, record more of the positions and moments where the policy gets stuck.
+
+<img src="images/follower-workspace.jpeg" alt="Follower arms above a board with a grid, with two blocks and a tape mark" width="70%">
 
 ## Filter
 
-Both checks only read the dataset. They give you a list to look at, not a verdict.
+Both checks only read the dataset. They list suspicious episodes, so watch those before you delete anything.
 
 ```
 python data_tools/check_dataset.py <dataset folder>
 python data_tools/analyze_cameras.py <dataset folder>
 ```
 
-| Script | Finds |
+| Script | What it does |
 |---|---|
-| `check_dataset.py` | Odd length, idle time, long pauses, jerky motion, gripper chatter |
-| `analyze_cameras.py` | Swapped wrist cameras, a top camera that lags behind |
-| `trim_episode_tails.py` | Cuts idle time at the end of chosen episodes, into a new copy |
+| `check_dataset.py` | Finds odd length, idle time, long pauses, jerky motion, gripper chatter |
+| `analyze_cameras.py` | Finds swapped wrist cameras and a top camera that lags behind |
+| `trim_episode_tails.py` | Makes a copy with the idle time cut from the end of chosen episodes |
 | `replay_episode.py` | Plays an episode back on the real arms |
 
 Local datasets are in `~/.cache/huggingface/lerobot/<hf-user>/<dataset>`. Remove bad episodes into a new dataset:
