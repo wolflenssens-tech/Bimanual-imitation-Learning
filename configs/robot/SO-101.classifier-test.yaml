@@ -1,0 +1,57 @@
+# Config for live_classifier_test.py (Bi-manual project): leaders drive the followers, the reward classifier
+# prints p(success) in the terminal. Robot, cameras and teleop are copied from SO-101.dagger.yaml: keep in sync.
+# No policy / inference server is used here (lerobot-rollout has no reward-classifier support), nothing is saved.
+
+robot:
+  type: bi_so_follower
+  id: bimanual_follower
+  left_arm_config:
+    port: COM9
+    use_degrees: true
+    max_relative_target: 10
+    cameras:
+      wrist: # becomes left_wrist
+        type: opencv
+        index_or_path: 1
+        # LeRobot's width and height describe the frame after rotation.
+        width: 480
+        height: 640
+        fps: 30
+        rotation: 90
+        fourcc: MJPG
+  right_arm_config:
+    port: COM7
+    use_degrees: true
+    max_relative_target: 10
+    cameras:
+      wrist: # becomes right_wrist
+        type: opencv
+        index_or_path: 3
+        width: 480
+        height: 640
+        fps: 30
+        rotation: 90
+        fourcc: MJPG
+  cameras:
+    top:
+      type: opencv
+      index_or_path: 2
+      width: 640
+      height: 480
+      fps: 30
+      fourcc: MJPG
+
+teleop:
+  type: bi_so_leader
+  id: bimanual_leader
+  left_arm_config:
+    port: COM6
+  right_arm_config:
+    port: COM8
+
+model: wolfL/bimanual_reward_classifier   # trained classifier (Hub)
+stats_repo: wolfL/bimanual_classifier      # dataset whose meta/stats.json it was trained with (128x128 version)
+threshold: 0.7
+hold_steps: 3
+fps: 10
+device: cpu

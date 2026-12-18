@@ -1,0 +1,61 @@
+{
+  "dataset": {
+    "repo_id": "wolfL/bimanual_classifier",
+    "root": null
+  },
+  "reward_model": {
+    "type": "reward_classifier",
+    "model_name": "helper2424/resnet10",
+    "model_type": "cnn",
+    "num_cameras": 3,
+    "num_classes": 2,
+    "hidden_dim": 256,
+    "dropout_rate": 0.1,
+    "learning_rate": 0.0001,
+    "device": "cuda",
+    "input_features": {
+      "observation.images.top": {
+        "type": "VISUAL",
+        "shape": [
+          3,
+          128,
+          128
+        ]
+      },
+      "observation.images.left_wrist": {
+        "type": "VISUAL",
+        "shape": [
+          3,
+          128,
+          128
+        ]
+      },
+      "observation.images.right_wrist": {
+        "type": "VISUAL",
+        "shape": [
+          3,
+          128,
+          128
+        ]
+      }
+    },
+    "push_to_hub": true,
+    "repo_id": "wolfL/bimanual_reward_classifier"
+  },
+  "batch_size": 16,
+  "num_workers": 4,
+  "steps": 20000,
+  "log_freq": 10,
+  "save_freq": 1000,
+  "save_checkpoint": true,
+  "seed": 2,
+  "resume": false,
+  "optimizer": {
+    "grad_clip_norm": 10.0
+  },
+  "trackio": {
+    "enable": true,
+    "project": "reward-classifier"
+  },
+  "job_name": "bimanual-reward-classifier"
+}

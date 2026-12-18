@@ -1,0 +1,69 @@
+# 3. Training
+
+Train on the GPU server, not on the laptop. The dataset comes from the Hugging Face Hub and the model goes back to it, so run
+`hf auth login` on the server first.
+
+**Start with ACT.** It trains fastest and shows whether your data is good enough. If ACT cannot roughly do the task, fix the data
+before you try a bigger model.
+
+## ACT
+
+```bash
+lerobot-train \
+  --dataset.repo_id=<hf-user>/<dataset> \
+  --policy.type=act --policy.device=cuda \
+  --policy.repo_id=<hf-user>/<model> \
+  --output_dir=outputs/act_100k --job_name=act_100k \
+  --batch_size=8 --num_workers=8 --steps=100000 --save_freq=20000
+```
+
+## SmolVLA
+
+Needs `pip install "lerobot[smolvla]==0.7.0"`.
+
+```bash
+lerobot-train \
+  --dataset.repo_id=<hf-user>/<dataset> \
+  --policy.type=smolvla --policy.pretrained_path=lerobot/smolvla_base --policy.device=cuda \
+  --policy.repo_id=<hf-user>/<model> \
+  --output_dir=outputs/smolvla --job_name=smolvla \
+  --batch_size=32 --steps=20000
+```
+
+## pi0.5 on a Slurm cluster
+
+[`training/train_pi05.sh`](../training/train_pi05.sh) is written for DelftBlue (one A100, 24 hours). On another cluster, change the
+`#SBATCH` lines, the `module load` line and the dataset owner (`wolfL`). It expects a conda environment called `lerobot` with
+`lerobot[training,pi]`.
+
+Compute nodes have no internet, so download on the login node first, including the base model:
+
+```bash
+export HF_HOME=/scratch/$USER/hf
+hf download lerobot/pi05_base
+hf download <hf-user>/<dataset> --repo-type dataset --local-dir /scratch/$USER/datasets/<dataset>
+sbatch --account=<your-account> training/train_pi05.sh <dataset> <run-name>
+```
+
+| Job state | What to do |
+|---|---|
+| `PENDING` | Wait. `squeue -j <job> --start` shows the expected start |
+| `RUNNING` | Leave it |
+| `FAILED` | `grep -nE "Error\|Traceback\|out of memory" train_<job>.out` |
+| `COMPLETED` | Upload the model, see below |
+
+```bash
+hf upload <hf-user>/<model> /scratch/$USER/outputs/<run-name>/checkpoints/last/pretrained_model
+```
+
+## Which model
+
+| Model | Use it when |
+|---|---|
+| ACT | Always first, as the baseline |
+| SmolVLA | ACT roughly works and you want more capacity on a normal GPU server |
+| pi0.5 | You have an A100-class GPU and a clean dataset |
+
+Diffusion needs all cameras to have the same frame size, so it does not fit this setup with rotated wrist cameras.
+
+Next: [Inference](04-inference.md)

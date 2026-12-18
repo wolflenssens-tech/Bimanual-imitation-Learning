@@ -1,0 +1,59 @@
+model:
+  repo_or_path: wolfL/bimanual_act_v3   # public ACT model; put your own Hub repo or local path here
+  device: cuda
+
+deployment: bimanual
+execution:
+  supported_modes: [chunk]
+  n_action_steps: 15
+  action_fps: 30.0
+  action_deadline_s: 5.0
+  idle_timeout_s: 10.0
+  warmup_calls: 2
+language:
+  enabled: false
+zenoh:
+  mode: peer
+  listen_endpoints: [tcp/127.0.0.1:7447]
+
+semantics: so101-degrees-gripper-percent-v1
+robot_type: bi_so_follower
+features:
+  - name: observation.state
+    shape: [12]
+    dtype: float32
+    names: &joints
+      - left_shoulder_pan.pos
+      - left_shoulder_lift.pos
+      - left_elbow_flex.pos
+      - left_wrist_flex.pos
+      - left_wrist_roll.pos
+      - left_gripper.pos
+      - right_shoulder_pan.pos
+      - right_shoulder_lift.pos
+      - right_elbow_flex.pos
+      - right_wrist_flex.pos
+      - right_wrist_roll.pos
+      - right_gripper.pos
+    semantics: so101-degrees-gripper-percent-v1
+  - name: observation.images.left_wrist
+    shape: [640, 480, 3]
+    dtype: uint8
+    kind: rgb
+    semantics: rgb-wrist-v1
+  - name: observation.images.top
+    shape: [480, 640, 3]
+    dtype: uint8
+    kind: rgb
+    semantics: rgb-top-table-v1
+  - name: observation.images.right_wrist
+    shape: [640, 480, 3]
+    dtype: uint8
+    kind: rgb
+    semantics: rgb-wrist-v1
+action_feature:
+  name: action
+  shape: [12]
+  dtype: float32
+  names: *joints
+  semantics: so101-degrees-gripper-percent-v1

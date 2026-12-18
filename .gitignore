@@ -1,0 +1,18 @@
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+# outputs: camera captures, checkpoints, logs
+outputs/
+review_end_frames/
+live_dump/
+*.out
+*.log
+*.bak
+# credentials
+.env
+# personal working notes, not part of the published project
+local/
+PLAN.md
+CLAUDE.md
+.claude/

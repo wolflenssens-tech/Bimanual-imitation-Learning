@@ -1,0 +1,102 @@
+# DAgger variant of SO-101.yaml. Run it instead of SO-101.yaml to switch DAgger on.
+# Robot, cameras and inference are copied from SO-101.yaml: keep them in sync when you change one.
+# Model: same remote policy server as before (inference-server.yaml); no server change needed.
+# Controls (keyboard): enter = pause/resume policy, space = start/stop correction, u = upload, esc = end.
+
+inference:
+  type: remote
+  endpoint: tcp/127.0.0.1:7447
+  deployment: bimanual
+  mode: chunk
+  chunk_merge: aligned
+  # Smooth the handover between chunks: for the first blend_steps overlapping steps,
+  # action = (1 - blend_weight) * old plan + blend_weight * new plan.
+  blend_steps: 10
+  blend_weight: 0.5
+  blend_components:
+    - left_shoulder_pan.pos
+    - left_shoulder_lift.pos
+    - left_elbow_flex.pos
+    - left_wrist_flex.pos
+    - left_wrist_roll.pos
+    - left_gripper.pos
+    - right_shoulder_pan.pos
+    - right_shoulder_lift.pos
+    - right_elbow_flex.pos
+    - right_wrist_flex.pos
+    - right_wrist_roll.pos
+    - right_gripper.pos
+  semantics: so101-degrees-gripper-percent-v1
+
+robot:
+  type: bi_so_follower
+  id: bimanual_follower
+  left_arm_config:
+    port: COM9
+    use_degrees: true
+    max_relative_target: 10
+    cameras:
+      wrist: # becomes left_wrist
+        type: opencv
+        index_or_path: 1
+        # LeRobot's width and height describe the frame after rotation.
+        width: 480
+        height: 640
+        fps: 30
+        rotation: 90
+        fourcc: MJPG
+  right_arm_config:
+    port: COM7
+    use_degrees: true
+    max_relative_target: 10
+    cameras:
+      wrist: # becomes right_wrist
+        type: opencv
+        index_or_path: 3
+        width: 480
+        height: 640
+        fps: 30
+        rotation: 90
+        fourcc: MJPG
+  cameras:
+    top:
+      type: opencv
+      index_or_path: 2
+      width: 640
+      height: 480
+      fps: 30
+      fourcc: MJPG
+fps: 30
+task: Place a block in front, then stack another block on top of it
+# DAgger does not support interactive mode
+interactive: false
+return_to_initial_position: false
+
+strategy:
+  type: dagger
+  num_episodes: 20
+  # true  = save autonomous frames too (continuous recording, intervention flag marks corrections)
+  # false = save only the human correction windows (one episode per correction)
+  record_autonomous: false
+  keyboard:
+    pause_resume: enter
+    correction: space
+    upload: u  # was enter; must differ from the other two keys
+
+teleop:
+  type: bi_so_leader
+  id: bimanual_leader
+  left_arm_config:
+    port: COM6
+  right_arm_config:
+    port: COM8
+
+dataset:
+  repo_id: wolfL/rollout_bimanual_dagger
+  single_task: Place a block in front, then stack another block on top of it
+  fps: 30
+  push_to_hub: true
+  private: true  # lerobot default is public
+  # Encode video while recording, so saving a correction is near-instant instead of blocking for a long time.
+  streaming_encoding: true
+  encoder_threads: 2

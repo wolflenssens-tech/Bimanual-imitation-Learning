@@ -1,0 +1,123 @@
+# Bimanual HIL-SERL: ONE yaml for both processes (like SO-101.dagger.yaml is one yaml for rollout).
+#   actor   (laptop, next to the robot):  python bimanual_actor.py   --config_path=SO-101.hilserl.yaml --policy.device=cpu
+#   learner (asylyx, GPU):                python bimanual_learner.py --config_path=SO-101.hilserl.yaml --policy.device=cuda
+# Robot / cameras / teleop are copied from SO-101.dagger.yaml: keep in sync. The learner never touches the robot.
+# Keys on the actor terminal: tab = pause/resume policy (leaders move to the follower pose), space = start/stop
+# correction, esc = stop. Reward comes from the classifier; a correction can be short.
+# Policy actions are DELTA joint actions: one unit = max_delta_deg degrees from the current joint position.
+
+env:
+  type: gym_manipulator
+  name: real_robot
+  task: Place a block in front, then stack another block on top of it
+  fps: 10
+  robot:
+    type: bi_so_follower
+    id: bimanual_follower
+    left_arm_config:
+      port: COM9
+      use_degrees: true
+      max_relative_target: 10
+      cameras:
+        wrist: # becomes left_wrist
+          type: opencv
+          index_or_path: 1
+          width: 480
+          height: 640
+          fps: 30
+          rotation: 90
+          fourcc: MJPG
+    right_arm_config:
+      port: COM7
+      use_degrees: true
+      max_relative_target: 10
+      cameras:
+        wrist: # becomes right_wrist
+          type: opencv
+          index_or_path: 3
+          width: 480
+          height: 640
+          fps: 30
+          rotation: 90
+          fourcc: MJPG
+    cameras:
+      top:
+        type: opencv
+        index_or_path: 2
+        width: 640
+        height: 480
+        fps: 30
+        fourcc: MJPG
+  teleop:
+    type: bi_so_leader
+    id: bimanual_leader
+    left_arm_config:
+      port: COM6
+    right_arm_config:
+      port: COM8
+  processor:
+    reset:
+      # 12 joint values (left arm first) to move to between episodes; null = do not move, you reset by hand
+      fixed_reset_joint_positions: null
+      reset_time_s: 8.0
+      control_time_s: 45.0
+      terminate_on_success: true
+    reward_classifier:
+      pretrained_path: wolfL/bimanual_reward_classifier
+      success_threshold: 0.7
+      success_reward: 1.0
+
+policy:
+  type: gaussian_actor
+  device: cuda          # actor overrides with --policy.device=cpu
+  storage_device: cpu
+  push_to_hub: false
+  vision_encoder_name: lerobot/resnet10   # pretrained HIL-SERL encoder named in the policy config comments; set null to train from scratch
+  freeze_vision_encoder: true
+  online_step_before_learning: 100
+  actor_learner_config:
+    learner_host: 127.0.0.1   # on the actor: where the learner is reachable through the SSH tunnel (docs/05-hil-serl.md)
+    learner_port: 50051
+    policy_parameters_push_frequency: 4
+  input_features:
+    observation.state: {type: STATE, shape: [12]}
+    observation.images.top: {type: VISUAL, shape: [3, 128, 128]}
+    observation.images.left_wrist: {type: VISUAL, shape: [3, 128, 128]}
+    observation.images.right_wrist: {type: VISUAL, shape: [3, 128, 128]}
+  output_features:
+    action: {type: ACTION, shape: [12]}
+  dataset_stats:
+    observation.state:
+      min: [-50, -105, -76, 44, -57, 0, -58, -103, -85, 47, -72, 0]
+      max: [43, 69, 100, 106, 57, 97, 36, 72, 101, 110, 69, 98]
+    action:
+      min: [-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
+      max: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    observation.images.top:
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+    observation.images.left_wrist:
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+    observation.images.right_wrist:
+      mean: [0.485, 0.456, 0.406]
+      std: [0.229, 0.224, 0.225]
+
+algorithm:
+  type: sac
+  temperature_init: 0.01   # docs: start around 1e-2
+
+# Offline demos for the learner (their absolute actions are converted to deltas by bimanual_learner.py).
+# Use the 128x128 version of the dataset (same Hub repo after the resize + push).
+dataset:
+  repo_id: wolfL/bimanual_classifier
+
+job_name: bimanual-hilserl
+save_freq: 2000   # learner checkpoint every 2000 optimisation steps (default 20000): the best one is pushed on q/esc
+seed: 1000
+
+# Extras of this project (see bimanual_rl.py)
+max_delta_deg: 5.0
+handover_s: 2.0
+classifier_stats_repo: wolfL/bimanual_classifier
+classifier_hold_steps: 2
