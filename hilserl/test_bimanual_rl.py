@@ -51,7 +51,7 @@ def test_autonomous_step_records_delta_transition():
 def test_pause_drops_transition_then_correction_is_intervention():
     loop, robot, leader, take = make_loop()
     loop.step()
-    take.press("tab")
+    take.press("enter")
     r = loop.step()  # handover step: PAUSED, nothing recorded
     assert take.phase == Phase.PAUSED and r.transition is None
     r = loop.step()  # still paused: follower holds
@@ -90,6 +90,41 @@ def test_offline_action_conversion():
     convert_offline_actions_to_delta(buf, MAXD)
     assert torch.allclose(buf.actions[:4, 0], torch.tensor([0.5, -1.0, 0.0, 1.0]))
     assert buf.actions[4, 0] == 7.0  # beyond buffer.size untouched
+
+
+
+def test_fire_dumper_saves_limited_pngs(tmp_path=None):
+    import os
+    import tempfile
+
+    from bimanual_rl import FireDumper
+
+    d = tempfile.mkdtemp()
+    keys = ["observation.images.left_wrist", "observation.images.right_wrist", "observation.images.top"]
+    obs = {k: np.full((128, 128, 3), 100 + i, np.uint8) for i, k in enumerate(keys)}
+    dm = FireDumper(d, every=2, max_files=3)
+    saved = [dm.maybe(obs, keys, 0.9, i) for i in range(10)]
+    assert saved[:4] == [True, False, True, False] and sum(saved) == 3  # every 2nd, capped at 3
+    files = sorted(os.listdir(d))
+    assert len(files) == 3 and files[0] == "step000000_p0.90.png"
+    import cv2
+    assert cv2.imread(os.path.join(d, files[0])).shape == (128, 384, 3)  # 3 tiles side by side
+    assert FireDumper("", 1, 5).maybe(obs, keys, 0.9, 0) is False  # disabled when dump_dir is empty
+
+
+def test_reset_countdown():
+    import threading
+
+    from bimanual_rl import reset_countdown
+
+    said, slept = [], []
+    stop, shut = threading.Event(), threading.Event()
+    assert reset_countdown(3, stop, shut, say=said.append, sleep=slept.append) is True
+    assert "RESET THE ENVIRONMENT" in said[0] and [m for m in said if "starts in" in m] == [
+        "    next episode starts in 3 s", "    next episode starts in 2 s", "    next episode starts in 1 s"]
+    assert slept == [1.0, 1.0, 1.0] and "GO" in said[-1]
+    stop.set()  # q/esc during the countdown: do not start the next episode
+    assert reset_countdown(8, stop, shut, say=lambda m: None, sleep=lambda s: None) is False
 
 
 if __name__ == "__main__":

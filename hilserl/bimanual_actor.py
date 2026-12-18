@@ -4,7 +4,7 @@ delta joint actions, the classifier reward and the DAgger-style leader takeover 
   python bimanual_actor.py --config_path=SO-101.hilserl.yaml --policy.device=cpu
 
 The learner runs separately (bimanual_learner.py, e.g. on asylyx) and the two talk over gRPC
-(policy.actor_learner_config.learner_host / learner_port).  Keys: tab = pause/resume, space = correction, esc = stop.
+(policy.actor_learner_config.learner_host / learner_port).  Keys: enter = pause/resume, space = correction, esc = stop.
 """
 import lerobot.rl.actor as lerobot_actor
 from bimanual_rl import BimanualRLConfig, act_with_policy_bimanual

@@ -30,6 +30,9 @@ class BimanualRLConfig(TrainRLServerPipelineConfig):
     handover_s: float = 2.0  # time to drive the leaders to the follower pose when pausing
     classifier_stats_repo: str = "wolfL/bimanual_classifier"  # dataset whose meta/stats.json the classifier used
     classifier_hold_steps: int = 2  # consecutive steps above threshold before success is declared
+    dump_dir: str = ""  # if set: save the 3 camera images (one PNG, p in the name) whenever the classifier is above the threshold
+    dump_every: int = 2  # ... but only every Nth such step
+    dump_max: int = 300  # ... and at most this many files
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -95,6 +98,45 @@ class ClassifierReward:
             xs.append(((img - self.mean[k]) / (self.std[k] + 1e-8)).unsqueeze(0).to(self.device))
         with torch.no_grad():
             return float(self.model.predict(xs).probabilities.reshape(-1)[0])
+
+
+def reset_countdown(seconds: float, stop_event, shutdown_event, say=print, sleep=time.sleep) -> bool:
+    """Tell the user to reset the environment and count down (the followers just hold their last pose: nothing is sent).
+    Returns False if the run should stop (q/esc or shutdown) instead of starting the next episode."""
+    say("\n*** EPISODE DONE: RESET THE ENVIRONMENT (put the blocks back) ***")
+    for left in range(int(np.ceil(seconds)), 0, -1):
+        if stop_event.is_set() or shutdown_event.is_set():
+            return False
+        say(f"    next episode starts in {left} s")
+        sleep(1.0)
+    say("*** GO: next episode ***\n")
+    return not (stop_event.is_set() or shutdown_event.is_set())
+
+
+class FireDumper:
+    """Saves the images the classifier saw when it fired (p above the threshold): one PNG with the camera views side by side."""
+
+    def __init__(self, dump_dir: str, every: int = 2, max_files: int = 300):
+        import os
+
+        self.dir, self.every, self.max_files, self.n_seen, self.n_saved = dump_dir, max(1, every), max_files, 0, 0
+        if dump_dir:
+            os.makedirs(dump_dir, exist_ok=True)
+
+    def maybe(self, obs: dict, keys: list[str], prob: float, step: int) -> bool:
+        import os
+
+        import cv2
+
+        if not self.dir or self.n_saved >= self.max_files:
+            return False
+        self.n_seen += 1
+        if (self.n_seen - 1) % self.every:
+            return False
+        tiles = np.hstack([np.asarray(obs[k]) for k in keys])  # RGB, same order as the classifier's keys
+        cv2.imwrite(os.path.join(self.dir, f"step{step:06d}_p{prob:.2f}.png"), cv2.cvtColor(tiles, cv2.COLOR_RGB2BGR))
+        self.n_saved += 1
+        return True
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -217,6 +259,7 @@ def act_with_policy_bimanual(cfg: BimanualRLConfig, shutdown_event, parameters_q
                      terminate_on_success=True if reset is None else reset.terminate_on_success)
 
     buffer, sum_reward, ep_steps, ep_int_steps, ep_int = [], 0.0, 0, 0, False
+    dumper = FireDumper(cfg.dump_dir, cfg.dump_every, cfg.dump_max)
     timer = TimerManager("Policy inference", log=False)
     loop.reset()
     try:
@@ -235,6 +278,8 @@ def act_with_policy_bimanual(cfg: BimanualRLConfig, shutdown_event, parameters_q
                 return
             with timer:
                 res = loop.step()
+            if res.prob > clf_cfg.success_threshold:
+                dumper.maybe(loop.obs, reward_fn.keys, res.prob, interaction_step)
             if res.transition is not None:
                 buffer.append(res.transition)
                 sum_reward += res.reward
@@ -254,6 +299,9 @@ def act_with_policy_bimanual(cfg: BimanualRLConfig, shutdown_event, parameters_q
                 }))
                 timer.reset()
                 buffer, sum_reward, ep_steps, ep_int_steps, ep_int = [], 0.0, 0, 0, False
+                takeover.end_episode()  # a correction that reached success ends here; leaders free, back to autonomous
+                if not reset_countdown(reset.reset_time_s if reset else 8.0, takeover.stop_requested, shutdown_event):
+                    continue  # q/esc or shutdown during the countdown: the top of the loop handles it
                 loop.reset()
     finally:
         takeover.shutdown()

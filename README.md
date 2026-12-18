@@ -84,7 +84,7 @@ Keep a hand near the power switch on the first run. The [inference guide](docs/0
 | `training/` | Slurm script for pi0.5 |
 | `data_tools/` | Record with a timer, replay, find bad episodes, trim idle tails |
 | `hilserl/` | Bimanual actor, learner, leader takeover and tests |
-| `hilserl/classifier/` | Build, relabel and evaluate the reward classifier dataset |
+| `hilserl/classifier/` | Record, relabel and evaluate the reward classifier dataset |
 | `calibration/` | Calibration files of our four arms, as an example |
 
 ## Status

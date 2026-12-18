@@ -13,6 +13,7 @@ action. bi_so_follower is two SOFollower arms with no `.bus`, so this env uses o
 Real-robot check (moves nothing unless you pass --move):
   python bimanual_env.py --robot.type=bi_so_follower --robot.id=bimanual_follower <same --robot.* args as record>
 """
+import logging
 import time
 from dataclasses import dataclass
 
@@ -30,6 +31,9 @@ from lerobot.utils.robot_utils import precise_sleep
 
 
 class BimanualRobotEnv(gym.Env):
+    OBS_RETRIES = 5  # camera read attempts per step before giving up
+    OBS_RETRY_WAIT_S = 0.2
+
     def __init__(
         self,
         robot,
@@ -71,7 +75,17 @@ class BimanualRobotEnv(gym.Env):
         self.observation_space = gym.spaces.Dict(spaces)
 
     def _get_observation(self) -> dict:
-        raw = self.robot.get_observation()
+        # A USB camera can stall for a moment (lerobot raises TimeoutError when its latest frame is > 500 ms old).
+        # Retry a few times with a fresh read (never reuse an old frame); only raise if it stays stuck.
+        for attempt in range(self.OBS_RETRIES):
+            try:
+                raw = self.robot.get_observation()
+                break
+            except TimeoutError:
+                if attempt == self.OBS_RETRIES - 1:
+                    raise
+                logging.warning("camera frame too old, retrying (%d/%d)", attempt + 1, self.OBS_RETRIES - 1)
+                time.sleep(self.OBS_RETRY_WAIT_S)
         obs = {OBS_STATE: np.array([raw[j] for j in self.joint_names], dtype=np.float32)}
         h, w = self.image_size
         for k in self.image_keys:

@@ -80,6 +80,26 @@ def test_truncation_and_reset_pose():
     _raises(lambda: BimanualRobotEnv(FakeBiRobot(), reset_pose={"left_gripper.pos": 1.0}))
 
 
+def test_camera_stall_is_retried_then_raises():
+    class Flaky(FakeBiRobot):
+        stalls = 2
+        def get_observation(self):
+            if self.stalls > 0:
+                self.stalls -= 1
+                raise TimeoutError("latest frame is too old")
+            return super().get_observation()
+    env = BimanualRobotEnv(Flaky(), fps=1000)
+    env.OBS_RETRY_WAIT_S = 0
+    obs, _ = env.reset()  # 2 stalls, then a good frame: no exception
+    assert obs["observation.state"].shape == (12,)
+    dead = Flaky(); dead.stalls = 99
+    env2 = BimanualRobotEnv(dead, fps=1000); env2.OBS_RETRY_WAIT_S = 0
+    try:
+        env2.reset(); raise AssertionError("should have raised")
+    except TimeoutError:
+        pass
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

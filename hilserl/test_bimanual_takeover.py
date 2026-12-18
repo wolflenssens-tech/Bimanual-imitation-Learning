@@ -38,7 +38,7 @@ def test_full_cycle():
 
     assert np.allclose(t.act(pol, fol), pol) and not t.is_intervention  # AUTONOMOUS: policy drives
 
-    t.press("tab")  # -> PAUSED: follower holds, leaders driven to follower pose
+    t.press("enter")  # -> PAUSED: follower holds, leaders driven to follower pose
     assert np.allclose(t.act(pol, fol), fol) and t.phase == Phase.PAUSED
     assert all(abs(v - 2.0) < 1e-6 for v in leader.pose.values()) and leader.torque
 
@@ -50,7 +50,7 @@ def test_full_cycle():
     assert np.allclose(t.act(pol, fol), fol)  # holds
     assert t.phase == Phase.PAUSED and leader.torque and not t.is_intervention
 
-    t.press("tab")  # -> AUTONOMOUS, torque off, policy again
+    t.press("enter")  # -> AUTONOMOUS, torque off, policy again
     assert np.allclose(t.act(pol, fol), pol) and t.phase == Phase.AUTONOMOUS and not leader.torque
 
 
@@ -74,6 +74,18 @@ def test_requires_actuated_teleop():
     except ValueError:
         return
     raise AssertionError("expected ValueError")
+
+
+def test_end_episode_leaves_correction_and_clears_keys():
+    leader = FakeLeader()
+    t = LeaderTakeover(leader, JOINTS, handover_s=0.1)
+    pol, fol = np.zeros(4, np.float32), np.ones(4, np.float32)
+    t.press("enter"); t.act(pol, fol); t.press("space"); t.act(pol, fol)
+    assert t.is_intervention
+    t.press("enter")  # a key pressed right at the end must not leak into the next episode
+    t.end_episode()
+    assert t.phase == Phase.AUTONOMOUS and not leader.torque
+    assert np.allclose(t.act(pol, fol), pol)  # next episode: the policy drives again
 
 
 if __name__ == "__main__":

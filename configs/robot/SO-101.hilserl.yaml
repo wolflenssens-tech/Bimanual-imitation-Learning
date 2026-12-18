@@ -2,7 +2,7 @@
 #   actor   (laptop, next to the robot):  python bimanual_actor.py   --config_path=SO-101.hilserl.yaml --policy.device=cpu
 #   learner (asylyx, GPU):                python bimanual_learner.py --config_path=SO-101.hilserl.yaml --policy.device=cuda
 # Robot / cameras / teleop are copied from SO-101.dagger.yaml: keep in sync. The learner never touches the robot.
-# Keys on the actor terminal: tab = pause/resume policy (leaders move to the follower pose), space = start/stop
+# Keys on the actor terminal: enter = pause/resume policy (leaders move to the follower pose), space = start/stop
 # correction, esc = stop. Reward comes from the classifier; a correction can be short.
 # Policy actions are DELTA joint actions: one unit = max_delta_deg degrees from the current joint position.
 
@@ -111,6 +111,9 @@ algorithm:
 # Use the 128x128 version of the dataset (same Hub repo after the resize + push).
 dataset:
   repo_id: wolfL/bimanual_classifier
+  revision: rl-demos-236   # full episodes for RL; the current v3.0 is the cleaned classifier set (selected frames only, no use as demos)
+  # Demos = episodes 0-202 only. 203-220 are failed attempts, 221-225 classifier-only 'stacked' clips and 226-235 'apart' clips: not demonstrations to copy.
+  exclude_episodes: [203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235]
 
 job_name: bimanual-hilserl
 save_freq: 2000   # learner checkpoint every 2000 optimisation steps (default 20000): the best one is pushed on q/esc
