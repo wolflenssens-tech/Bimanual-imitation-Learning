@@ -1,8 +1,18 @@
-# 3. Training
+# 4. Training
 
-Train on the GPU server. It downloads the dataset from the Hugging Face Hub and uploads the model there, so run `hf auth login` on the server first.
+Training runs on the GPU server. It downloads your dataset from Hugging Face and uploads the finished model there, so run `hf auth login` on the server first.
 
-Start with ACT. It trains fastest and shows whether your data is good enough. If ACT cannot roughly do the task, fix the data before you try a bigger model.
+## Which model
+
+| Model | Use it when |
+|---|---|
+| ACT | You start. It is your baseline |
+| SmolVLA | ACT roughly works and you want more capacity on a normal GPU server |
+| pi0.5 | You have an A100-class GPU and a clean dataset |
+
+Diffusion needs the same frame size for all cameras. It does not work here, because the wrist cameras are rotated.
+
+Start with ACT. It trains fastest and shows if your data is good enough. If ACT cannot roughly do the task, fix the data before you try a bigger model.
 
 ## ACT
 
@@ -54,14 +64,4 @@ sbatch --account=<your-account> training/train_pi05.sh <dataset> <run-name>
 hf upload <hf-user>/<model> /scratch/$USER/outputs/<run-name>/checkpoints/last/pretrained_model
 ```
 
-## Which model
-
-| Model | Use it when |
-|---|---|
-| ACT | You start. It is your baseline |
-| SmolVLA | ACT roughly works and you want more capacity on a normal GPU server |
-| pi0.5 | You have an A100-class GPU and a clean dataset |
-
-Diffusion needs all cameras to have the same frame size, so it does not fit this setup with rotated wrist cameras.
-
-Next: [Inference](04-inference.md)
+Next: [Inference](05-inference.md)

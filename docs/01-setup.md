@@ -1,6 +1,6 @@
-# 1. Hardware
+# 1. Setup
 
-You move two leader arms by hand. Two follower arms copy them.
+You move two leader arms by hand and two follower arms copy them. This guide gets all four arms and the cameras working.
 
 ![Leader arms clamped to the desk](images/leader-arms.jpeg)
 
@@ -18,11 +18,21 @@ You move two leader arms by hand. Two follower arms copy them.
 
 A board with a grid under the workspace helps you put objects back in the same spot.
 
-## Ports and cameras
+## Install
 
-These are our values. Yours will differ. They can also change when you use another USB socket.
+You need Python 3.12 or newer on the laptop and on the GPU server. Run this on both:
 
-| Device | Ours | Config key |
+```
+git clone https://github.com/wolflenssens-tech/Bimanual-imitation-Learning.git
+cd Bimanual-imitation-Learning
+pip install "lerobot[core-scripts,feetech,training,remote]==0.7.0"
+```
+
+## Find the ports and cameras
+
+Your ports and camera numbers will differ from mine. They can also change when you use another USB socket.
+
+| Device | Mine | Config key |
 |---|---|---|
 | Left follower | COM9 | `robot.left_arm_config.port` |
 | Right follower | COM7 | `robot.right_arm_config.port` |
@@ -32,7 +42,7 @@ These are our values. Yours will differ. They can also change when you use anoth
 | Top camera | 2, 640x480 | `robot.cameras.top` |
 | Right wrist camera | 3, 480x640, rotated 90 degrees | `robot.right_arm_config.cameras.wrist` |
 
-Find yours with these commands:
+These commands show yours:
 
 ```
 lerobot-find-port
@@ -45,21 +55,13 @@ Three cameras need a lot of USB bandwidth. If teleoperation blocks, unplug them 
 
 ## Calibrate
 
-Calibrate every arm once. Do it again after you replace or remount a servo.
+Calibration tells LeRobot the range of every joint. Do it once per arm. Do it again after you replace or remount a servo.
 
 ```
 lerobot-calibrate --robot.type=bi_so_follower --robot.id=bimanual_follower --robot.left_arm_config.port=COM9 --robot.right_arm_config.port=COM7
 lerobot-calibrate --teleop.type=bi_so_leader --teleop.id=bimanual_leader --teleop.left_arm_config.port=COM6 --teleop.right_arm_config.port=COM8
 ```
 
-The files in [`calibration/`](../calibration/README.md) belong to our physical arms. Do not use them on yours.
+The files in [`calibration/`](../calibration/README.md) belong to my arms. Do not use them on yours.
 
-## Check
-
-Run this and move the leaders. The followers should copy them.
-
-```
-lerobot-teleoperate --robot.type=bi_so_follower --robot.id=bimanual_follower --robot.left_arm_config.port=COM9 --robot.right_arm_config.port=COM7 --teleop.type=bi_so_leader --teleop.id=bimanual_leader --teleop.left_arm_config.port=COM6 --teleop.right_arm_config.port=COM8 --fps=30
-```
-
-Next: [Recording](02-recording.md)
+Next: [Teleoperation](02-teleoperation.md)

@@ -1,22 +1,24 @@
-# 5. HIL-SERL (experimental)
+# 7. HIL-SERL (experimental)
 
-HIL-SERL is online reinforcement learning with a human who can step in. LeRobot's version supports one arm. The code in `hilserl/` adapts it to two.
+HIL-SERL is reinforcement learning on the real robot. The policy starts from zero and learns by trying. A reward classifier looks at the cameras and decides if a try worked. You can take over with the leader arms when it goes wrong.
 
-It passes its tests with fake hardware. We have not finished a training run on the robot yet.
+LeRobot supports this for one arm. The code in `hilserl/` makes it work for two. It passes its tests with fake hardware, but I have not finished a training run on the robot yet.
 
-| Process | Runs on | Does |
+Two programs run at the same time:
+
+| Program | Runs on | Does |
 |---|---|---|
 | Actor | Laptop | Drives the robot, asks the reward classifier if the blocks are stacked, handles your corrections |
 | Learner | GPU server | Trains the policy with SAC and sends new weights to the actor |
 
-The policy outputs joint changes. An output of 1.0 means `max_delta_deg` degrees from the current position. Both processes read
+The policy outputs joint changes. An output of 1.0 means `max_delta_deg` degrees from the current position. Both programs read
 [`SO-101.hilserl.yaml`](../configs/robot/SO-101.hilserl.yaml).
 
 Both machines also need `pip install "lerobot[hilserl]==0.7.0"`. Run every command from the repository root.
 
 ## 1. Reward classifier
 
-The classifier looks at the three cameras and says if the task is done. Our dataset is not public, so record your own.
+The classifier looks at the three cameras and says if the task is done. My dataset is not public, so record your own.
 
 ### Record
 
@@ -42,7 +44,7 @@ python hilserl/classifier/record_classifier.py `
 
 - You have 8 seconds to reset the blocks between episodes. An episode without a key press is saved as failed after 60 seconds.
 - The keys also work when another window is active, so do not use the arrows elsewhere while recording.
-- Include failed episodes, and finished stacks with the arms in different positions. Our first classifier had none of those stacks, so it learned to recognise arms that were back home.
+- Include failed episodes, and finished stacks with the arms in different positions. My first classifier had none of those stacks, so it learned to recognise arms that were back home.
 - The dataset is pushed as private. The images are already 128x128, so you do not need to resize them.
 
 To reuse an older dataset instead, relabel and resize it with the other scripts in `hilserl/classifier/`.
@@ -68,7 +70,7 @@ python hilserl/live_classifier_test.py --config_path=configs/robot/SO-101.classi
 
 ## 2. Train
 
-The policy learns while the robot runs. It knows nothing at the start, so expect the first few runs to fail.
+The policy learns while the robot runs. Expect the first few runs to fail.
 
 Set these names in [`SO-101.hilserl.yaml`](../configs/robot/SO-101.hilserl.yaml) first:
 
@@ -76,7 +78,7 @@ Set these names in [`SO-101.hilserl.yaml`](../configs/robot/SO-101.hilserl.yaml)
 |---|---|
 | `pretrained_path` under `reward_classifier` | Your classifier |
 | `classifier_stats_repo` | The dataset it was trained on |
-| `dataset` | Your demonstrations. List failed episodes in `exclude_episodes`. Remove `revision`, which is a tag in our own dataset |
+| `dataset` | Your demonstrations. List failed episodes in `exclude_episodes`. Remove `revision`, which is a tag in my own dataset |
 
 Open a tunnel and start the learner on the server:
 
@@ -87,7 +89,7 @@ python hilserl/bimanual_learner.py --config_path=configs/robot/SO-101.hilserl.ya
 
 `offline_buffer_capacity` must be larger than the number of frames in your dataset. The demos stay in memory and take about 0.6 MB per frame.
 
-Loading the learner takes about 9 minutes with our dataset. Then start the actor on the laptop:
+Loading the learner takes about 9 minutes with my dataset. Then start the actor on the laptop:
 
 ```
 python hilserl/bimanual_actor.py --config_path=configs/robot/SO-101.hilserl.yaml --policy.device=cpu
@@ -114,3 +116,5 @@ python hilserl/bimanual_run_policy.py --config_path=configs/robot/SO-101.hilserl
 ## Tests
 
 No robot needed. Run each `hilserl/test_bimanual_*.py` file with `python`.
+
+Next: [RLT](08-rlt.md)

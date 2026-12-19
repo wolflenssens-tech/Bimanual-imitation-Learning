@@ -1,11 +1,11 @@
-# Bi-manual RL
+# Bimanual imitation learning
 
-Teach two SO-101 arms to work together. The robot runs from a laptop and the policy runs on a remote GPU server.
+A tutorial for teaching two SO-101 robot arms to work together. You start with moving the arms by hand and end with a policy that runs on its own. After that you can improve it with DAgger and reinforcement learning.
 
 <p align="center">
   <img src="docs/images/stacking.gif" alt="Two robot arms stack one block on another, seen from the left wrist, top and right wrist cameras" width="100%">
   <br>
-  <sub>A training demonstration at double speed: left wrist, top and right wrist camera.</sub>
+  <sub>One of my demonstrations at double speed: left wrist, top and right wrist camera.</sub>
 </p>
 
 <p align="center">
@@ -18,75 +18,35 @@ The example task is *"Place a block in front, then stack another block on top of
 
 ## How it works
 
-You record demonstrations, train a policy on them and run it on the robot. When it makes a mistake, you take over by hand. That correction becomes new training data.
+You show the task a lot of times with the leader arms. A policy learns to copy you: it gets the camera images and joint positions and predicts where the joints should go next. When it makes a mistake on the robot, you take over and use that correction as new training data.
 
 <img src="docs/images/learning-loop.svg" alt="Record, filter, train, run and correct, then train again" width="100%">
 
-The laptop needs no GPU. The server only listens on its own localhost, so the robot reaches it through an SSH tunnel.
+The policy runs on a GPU server and the robot runs from a laptop, so the laptop needs no GPU.
 
 <img src="docs/images/setup.svg" alt="The laptop sends images and joint positions through an SSH tunnel to the GPU server, which returns joint targets" width="100%">
 
-## Run a policy on the robot
+## Basics
 
-You need the [hardware](docs/01-hardware.md) and an SSH login on a GPU machine. LeRobot goes on both.
+Do these in order. At the end the robot runs your own policy.
 
-### Install on both machines
-
-Use Python 3.12 or newer.
-
-```
-git clone https://github.com/wolflenssens-tech/Bi-manual-RL.git
-cd Bi-manual-RL
-pip install "lerobot[core-scripts,feetech,training,remote]==0.7.0"
-```
-
-### Start the server
-
-Open the tunnel from the laptop:
-
-```
-ssh -o ExitOnForwardFailure=yes -L 127.0.0.1:7447:127.0.0.1:7447 <user>@<gpu-server>
-```
-
-Then run this in the same SSH session, inside the cloned repository:
-
-```
-lerobot-policy-server --config_path=configs/server/inference-server.yaml
-```
-
-### Start the robot
-
-Put your own COM ports and camera numbers in `SO-101.yaml` first. Then open a second terminal on the laptop:
-
-```
-lerobot-rollout --config_path=configs/robot/SO-101.yaml --duration=90
-```
-
-Keep a hand near the power switch on the first run. The [inference guide](docs/04-inference.md) explains the settings.
-
-## Improve a policy with RLT (experimental)
-
-A trained SmolVLA gets a small RL head that learns from every run. SmolVLA itself never changes. You press a key for success or fail, and the head learns while you reset the blocks.
-
-<img src="docs/images/rlt-loop.svg" alt="SmolVLA plans a move, a small RL head adjusts it by at most 5 degrees, the robot runs it, you press success or fail, and the head learns" width="100%">
-
-The code, guide and full explanation are in their own repository: **[smolvla-RL](https://github.com/wolflenssens-tech/smolvla-RL)**. It uses the same arms, cameras and server as this one.
-
-| | [HIL-SERL](docs/05-hil-serl.md) | RLT |
+| Step | Guide | What you do |
 |---|---|---|
-| Starts from | A policy that knows nothing | A trained SmolVLA |
-| Reward | A classifier looks at the cameras | You press success or fail |
-| Learns | While the robot runs | After each run |
+| 1 | [Setup](docs/01-setup.md) | Install LeRobot, connect the arms and cameras, calibrate |
+| 2 | [Teleoperation](docs/02-teleoperation.md) | Move the robot with the leader arms |
+| 3 | [Recording](docs/03-recording.md) | Record demonstrations and filter out the bad ones |
+| 4 | [Training](docs/04-training.md) | Train ACT, SmolVLA or pi0.5 |
+| 5 | [Inference](docs/05-inference.md) | Run the policy on the robot |
 
-## Guides
+## Advanced
 
-| # | Guide | What you do |
+These improve a policy or train one with reinforcement learning. Start with DAgger, because it uses the same training as the basics.
+
+| Step | Guide | How it learns |
 |---|---|---|
-| 1 | [Hardware](docs/01-hardware.md) | Connect and calibrate the arms and cameras |
-| 2 | [Recording](docs/02-recording.md) | Teleoperate, record and filter a dataset |
-| 3 | [Training](docs/03-training.md) | Train ACT, SmolVLA or pi0.5 on a server or Slurm cluster |
-| 4 | [Inference](docs/04-inference.md) | Run the policy remotely and correct it with DAgger |
-| 5 | [HIL-SERL](docs/05-hil-serl.md) | Online RL with a learned reward (experimental) |
+| 6 | [DAgger](docs/06-dagger.md) | You correct the policy while it runs and train again on the corrections |
+| 7 | [HIL-SERL](docs/07-hil-serl.md) (experimental) | A new policy learns on the robot. A classifier decides what counts as a success |
+| 8 | [RLT](docs/08-rlt.md) (experimental) | A small network adjusts a trained SmolVLA. You press success or fail after each run |
 
 ## What is in here
 
@@ -99,14 +59,14 @@ The code, guide and full explanation are in their own repository: **[smolvla-RL]
 | `data_tools/` | Record with a timer, replay, find bad episodes, trim idle tails |
 | `hilserl/` | Bimanual actor, learner, leader takeover and tests |
 | `hilserl/classifier/` | Record, relabel and evaluate the reward classifier dataset |
-| `calibration/` | Calibration files of our four arms, as an example |
+| `calibration/` | Calibration files of my four arms, as an example |
 
 ## Status
 
 | Part | State |
 |---|---|
-| Recording, ACT training, remote inference, DAgger | In use on our setup |
-| Reward classifier | Works in our live test, not yet tested on held-out data |
+| Recording, ACT training, remote inference, DAgger | I use this on my setup |
+| Reward classifier | Works in my live test, not yet tested on held-out data |
 | HIL-SERL actor and learner | Experimental. Tested with fake hardware, no finished training run on the robot yet |
 
 Made by [Wolf Lenssens](https://github.com/wolflenssens-tech). Questions and fixes are welcome as GitHub issues.

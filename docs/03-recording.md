@@ -1,8 +1,10 @@
-# 2. Recording
+# 3. Recording
+
+You do the task with the leader arms while LeRobot saves the camera images, the joint positions and your movements. One recording of the task is an episode.
 
 ## Record
 
-`record_with_timer.py` takes the same arguments as `lerobot-record` but adds a start banner, beeps and a timer. In PowerShell:
+I use `record_with_timer.py`. It takes the same arguments as `lerobot-record` and adds a start banner, beeps and a timer. In PowerShell:
 
 ```powershell
 python data_tools/record_with_timer.py `
@@ -22,19 +24,19 @@ python data_tools/record_with_timer.py `
 
 Log in once with `hf auth login` before you push. To add episodes to an existing dataset, add `--resume=true`.
 
-## What worked for us
+## What worked for me
 
-A bimanual task needs at least 120 episodes. Record too many and filter hard afterwards.
+For a task with two arms I need at least 120 episodes. I record too many and filter hard afterwards.
 
-Record in batches of 10 on the same spot. We mark the spot with tape and shift it slightly for the next batch. If you spread the data too thin, the robot misses its target. Objects should also contrast strongly with the table.
+I record in batches of 10 with the blocks on the same spot. I mark the spot with tape and move it a little for the next batch. If you spread the data too thin, the robot misses the block. The blocks should also contrast strongly with the table.
 
-After the first test, record more of the positions and moments where the policy gets stuck.
+After the first test on the robot, I record more of the positions and moments where the policy gets stuck.
 
 <img src="images/follower-workspace.jpeg" alt="Follower arms above a board with a grid, with two blocks and a tape mark" width="70%">
 
 ## Filter
 
-Both checks only read the dataset. They list suspicious episodes, so watch those before you delete anything.
+These two scripts list suspicious episodes. They only read the dataset. Watch the episodes yourself before you delete anything.
 
 ```
 python data_tools/check_dataset.py <dataset folder>
@@ -54,4 +56,4 @@ Local datasets are in `~/.cache/huggingface/lerobot/<hf-user>/<dataset>`. Remove
 lerobot-edit-dataset --repo_id=<hf-user>/<dataset> --new_repo_id=<hf-user>/<dataset>_clean --operation.type=delete_episodes --operation.episode_indices="[3, 17]"
 ```
 
-Next: [Training](03-training.md)
+Next: [Training](04-training.md)

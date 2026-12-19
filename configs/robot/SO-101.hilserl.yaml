@@ -76,7 +76,7 @@ policy:
   freeze_vision_encoder: true
   online_step_before_learning: 100
   actor_learner_config:
-    learner_host: 127.0.0.1   # on the actor: where the learner is reachable through the SSH tunnel (docs/05-hil-serl.md)
+    learner_host: 127.0.0.1   # on the actor: where the learner is reachable through the SSH tunnel (docs/07-hil-serl.md)
     learner_port: 50051
     policy_parameters_push_frequency: 4
   input_features:
