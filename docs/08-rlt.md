@@ -4,7 +4,7 @@ RLT (RL Token) improves a SmolVLA model that you already trained. SmolVLA itself
 
 <img src="images/rlt-loop.svg" alt="SmolVLA plans a move, a small RL head adjusts it by at most 5 degrees, the robot runs it, you press success or fail, and the head learns" width="100%">
 
-It runs on my arms, but I have not measured yet if it beats plain SmolVLA.
+RLT runs on the robot. Its success rate has not been compared with plain SmolVLA yet.
 
 ## RLT or HIL-SERL
 

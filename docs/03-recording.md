@@ -4,7 +4,7 @@ You do the task with the leader arms while LeRobot saves the camera images, the 
 
 ## Record
 
-I use `record_with_timer.py`. It takes the same arguments as `lerobot-record` and adds a start banner, beeps and a timer. In PowerShell:
+Record with `record_with_timer.py`. It takes the same arguments as `lerobot-record` and adds a start banner, beeps and a timer. In PowerShell:
 
 ```powershell
 python data_tools/record_with_timer.py `
@@ -24,13 +24,13 @@ python data_tools/record_with_timer.py `
 
 Log in once with `hf auth login` before you push. To add episodes to an existing dataset, add `--resume=true`.
 
-## What worked for me
+## What worked best
 
-For a task with two arms I need at least 120 episodes. I record too many and filter hard afterwards.
+Plan at least 120 episodes for a task with two arms. Record more than that and filter hard afterwards.
 
-I record in batches of 10 with the blocks on the same spot. I mark the spot with tape and move it a little for the next batch. If you spread the data too thin, the robot misses the block. The blocks should also contrast strongly with the table.
+Record in batches of 10 with the blocks on the same spot. Mark the spot with tape and move it a little for the next batch. If you spread the data too thin, the robot misses the block. The blocks should also contrast strongly with the table.
 
-After the first test on the robot, I record more of the positions and moments where the policy gets stuck.
+After the first test on the robot, record more of the positions and moments where the policy gets stuck.
 
 <img src="images/follower-workspace.jpeg" alt="Follower arms above a board with a grid, with two blocks and a tape mark" width="70%">
 

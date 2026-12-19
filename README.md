@@ -5,7 +5,7 @@ A tutorial for teaching two SO-101 robot arms to work together. You start with m
 <p align="center">
   <img src="docs/images/stacking.gif" alt="Two robot arms stack one block on another, seen from the left wrist, top and right wrist cameras" width="100%">
   <br>
-  <sub>One of my demonstrations at double speed: left wrist, top and right wrist camera.</sub>
+  <sub>A demonstration at double speed: left wrist, top and right wrist camera.</sub>
 </p>
 
 <p align="center">
@@ -57,14 +57,14 @@ These improve a policy or train one with reinforcement learning. Start with DAgg
 | `data_tools/` | Record with a timer, replay, find bad episodes, trim idle tails |
 | `hilserl/` | Bimanual actor, learner, leader takeover and tests |
 | `hilserl/classifier/` | Record, relabel and evaluate the reward classifier dataset |
-| `calibration/` | Calibration files of my four arms, as an example |
+| `calibration/` | Calibration files of the four arms used here, as an example |
 
 ## Status
 
 | Part | State |
 |---|---|
-| Recording, ACT training, remote inference, DAgger | I use this on my setup |
-| Reward classifier | Works in my live test, not yet tested on held-out data |
+| Recording, ACT training, remote inference, DAgger | In use on the real setup |
+| Reward classifier | Works in a live test, not yet tested on held-out data |
 | HIL-SERL actor and learner | Experimental. Tested with fake hardware, no finished training run on the robot yet |
 
 Made by [Wolf Lenssens](https://github.com/wolflenssens-tech). Questions and fixes are welcome as GitHub issues.

@@ -30,7 +30,7 @@ pip install "lerobot[core-scripts,feetech,training,remote]==0.7.0"
 
 ## Find the ports and cameras
 
-Your ports and camera numbers will differ from mine. They can also change when you use another USB socket.
+Your ports and camera numbers will differ from the ones shown here. They can also change when you use another USB socket.
 
 | Device | Mine | Config key |
 |---|---|---|
@@ -62,6 +62,6 @@ lerobot-calibrate --robot.type=bi_so_follower --robot.id=bimanual_follower --rob
 lerobot-calibrate --teleop.type=bi_so_leader --teleop.id=bimanual_leader --teleop.left_arm_config.port=COM6 --teleop.right_arm_config.port=COM8
 ```
 
-The files in [`calibration/`](../calibration/README.md) belong to my arms. Do not use them on yours.
+The files in [`calibration/`](../calibration/README.md) belong to the arms used in this tutorial. Do not use them on yours.
 
 Next: [Teleoperation](02-teleoperation.md)
