@@ -70,7 +70,13 @@ A trained SmolVLA gets a small RL head that learns from every run. SmolVLA itsel
 
 <img src="docs/images/rlt-loop.svg" alt="SmolVLA plans a move, a small RL head adjusts it by at most 5 degrees, the robot runs it, you press success or fail, and the head learns" width="100%">
 
-It passes its tests with a fake robot. We have not run it on the real one yet. The [RLT guide](docs/06-rlt.md) has the commands.
+The code, guide and full explanation are in their own repository: **[smolvla-RL](https://github.com/wolflenssens-tech/smolvla-RL)**. It uses the same arms, cameras and server as this one.
+
+| | [HIL-SERL](docs/05-hil-serl.md) | RLT |
+|---|---|---|
+| Starts from | A policy that knows nothing | A trained SmolVLA |
+| Reward | A classifier looks at the cameras | You press success or fail |
+| Learns | While the robot runs | After each run |
 
 ## Guides
 
@@ -81,20 +87,18 @@ It passes its tests with a fake robot. We have not run it on the real one yet. T
 | 3 | [Training](docs/03-training.md) | Train ACT, SmolVLA or pi0.5 on a server or Slurm cluster |
 | 4 | [Inference](docs/04-inference.md) | Run the policy remotely and correct it with DAgger |
 | 5 | [HIL-SERL](docs/05-hil-serl.md) | Online RL with a learned reward (experimental) |
-| 6 | [RLT](docs/06-rlt.md) | Improve a trained SmolVLA after every run (experimental) |
 
 ## What is in here
 
 | Folder | Contents |
 |---|---|
-| `configs/robot/` | Laptop configs for inference, DAgger, HIL-SERL, RLT and the live classifier test |
-| `configs/server/` | Policy server and RLT server configs |
+| `configs/robot/` | Laptop configs for inference, DAgger, HIL-SERL and the live classifier test |
+| `configs/server/` | Policy server config |
 | `configs/training/` | Reward classifier training config |
 | `training/` | Slurm script for pi0.5 |
 | `data_tools/` | Record with a timer, replay, find bad episodes, trim idle tails |
 | `hilserl/` | Bimanual actor, learner, leader takeover and tests |
 | `hilserl/classifier/` | Record, relabel and evaluate the reward classifier dataset |
-| `rlt/` | RLT server, robot loop, token training and tests |
 | `calibration/` | Calibration files of our four arms, as an example |
 
 ## Status
@@ -104,7 +108,6 @@ It passes its tests with a fake robot. We have not run it on the real one yet. T
 | Recording, ACT training, remote inference, DAgger | In use on our setup |
 | Reward classifier | Works in our live test, not yet tested on held-out data |
 | HIL-SERL actor and learner | Experimental. Tested with fake hardware, no finished training run on the robot yet |
-| RLT | Experimental. Tested with a fake robot, not yet run on the GPU server or the real robot |
 
 Made by [Wolf Lenssens](https://github.com/wolflenssens-tech). Questions and fixes are welcome as GitHub issues.
 
