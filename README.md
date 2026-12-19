@@ -1,6 +1,6 @@
 # Bimanual imitation learning
 
-A tutorial for teaching two SO-101 robot arms to work together. You start with moving the arms by hand and end with a policy that runs on its own. After that you can improve it with DAgger and reinforcement learning.
+A tutorial for teaching two SO-101 robot arms to work together. You start with moving the arms by hand and end with a policy that runs on its own. The advanced part is about improving that policy.
 
 <p align="center">
   <img src="docs/images/stacking.gif" alt="Two robot arms stack one block on another, seen from the left wrist, top and right wrist cameras" width="100%">
@@ -18,9 +18,7 @@ The example task is *"Place a block in front, then stack another block on top of
 
 ## How it works
 
-You show the task a lot of times with the leader arms. A policy learns to copy you: it gets the camera images and joint positions and predicts where the joints should go next. When it makes a mistake on the robot, you take over and use that correction as new training data.
-
-<img src="docs/images/learning-loop.svg" alt="Record, filter, train, run and correct, then train again" width="100%">
+You show the task a lot of times with the leader arms. A policy learns to copy you: it gets the camera images and joint positions and predicts where the joints should go next.
 
 The policy runs on a GPU server and the robot runs from a laptop, so the laptop needs no GPU.
 
